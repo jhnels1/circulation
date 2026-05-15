@@ -21,14 +21,22 @@ def list2array(lst):
         return lst
 
 
-class Regazzoni2020(base.CirculationModel):
+class Sadid2026(base.CirculationModel):
     """
-    Closed loop circulation model fom Regazzoni et al. [2]_.
+    Closed loop circulation model from Sadid et al. [3]_.
+     
+    Uses model from Regazzoni et al. [2]_ as the starting point.
 
     .. [2] F. Regazzoni, M. Salvador, P. C. Africa, M. Fedele, L. Dede', A. Quarteroni,
         "A cardiac electromechanics model coupled with a lumped parameters model for
         closed-loop blood circulation. Part I: model derivation", arXiv (2020)
         https://arxiv.org/abs/2011.15040
+
+    .. [3] S., M. J. Eden, F. U., M. K. Gomez, S. Januszko, H. Burkart, L. P. Neff,
+      T. K. Williams, J. E. Jordan, E. Rahbar,  C. A. Figueroa,
+      "Calibration of a Closed-loop Model of Porcine Aortic Hemodynamics during
+        Hemorrhage", bioRXiv (2026) 
+        https://www.biorxiv.org/content/10.64898/2026.01.30.702699v1
 
     Parameters
     ----------
@@ -56,7 +64,7 @@ class Regazzoni2020(base.CirculationModel):
     comm : mpi4py.MPI_InterComm optional
         MPI communicator, by default None
     outdir : Path, optional
-        Output directory, by default Path("results-regazzoni")
+        Output directory, by default Path("results-sadid")
     initial_state : dict[str, float] | None, optional
         Initial state of the model, by default None which uses the default initial state
     """
@@ -71,7 +79,7 @@ class Regazzoni2020(base.CirculationModel):
         callback: base.CallBack | None = None,
         verbose: bool = False,
         comm=None,
-        outdir: Path = Path("results-regazzoni"),
+        outdir: Path = Path("results-sadid"),
         initial_state: dict[str, float] | None = None,
         reset_callback: base.CallBack | None = None,
     ):
