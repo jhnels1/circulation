@@ -154,11 +154,54 @@ class Sadid2026(base.CirculationModel):
             },
             "circulation": {
                 "SYS": {
-                    "R_AR": 0.733 * mmHg * s / mL,
-                    "C_AR": 1.372 * mL / mmHg,
+                    #"R_AR": 0.733 * mmHg * s / mL,
+                    #"C_AR": 1.372 * mL / mmHg,
+
+                    "C_ROOT":0.01 * mL / mmHg,
+
+                    "R_AASC":1.002e-4 * mmHg * s / mL,
+                    "L_AASC":6.871e-4 * mmHg * s**2 / mL,
+                    "C_AASC":0.322 * mL / mmHg,
+                    
+                    "R_ADES":1.785e-4 * mmHg * s / mL,
+                    "L_ADES":9.654e-4 * mmHg * s**2 / mL,
+                    "C_ADES":0.282 * mL / mmHg,
+
+                    "R_ASUP":6.513e-4 * mmHg * s / mL,
+                    "L_ASUP":2.590e-3 * mmHg * s**2 / mL,
+                    "C_ASUP":0.411 * mL / mmHg,
+
+                    "R_AINF":4.882e-4 * mmHg * s / mL,
+                    "L_AINF":1.300e-3 * mmHg * s**2 / mL,
+                    "C_AINF":0.093 * mL / mmHg,
+
+                    "R1_CAR":0.718 * mmHg * s / mL,
+                    "R2_CAR":19.58 * mmHg * s / mL,
+                    "C_CAR":0.047 * mL / mmHg,
+
+                    "R1_SUB":0.371 * mmHg * s / mL,
+                    "R2_SUB":4.883 * mmHg * s / mL,
+                    "C_SUB":0.189 * mL / mmHg,
+
+                    "R1_INT":0.882 * mmHg * s / mL,
+                    "R2_INT":5.678 * mmHg * s / mL,
+                    "C_INT":0.162 * mL / mmHg,
+
+                    "R1_ABD":1.059 * mmHg * s / mL,
+                    "R2_ABD":3.693 * mmHg * s / mL,
+                    "C_ABD":0.25 * mL / mmHg,
+
+                    "R1_REN":1.280 * mmHg * s / mL,
+                    "R2_REN":2.021 * mmHg * s / mL,
+                    "C_REN":0.456 * mL / mmHg,
+
+                    "R1_ILI":0.223 * mmHg * s / mL,
+                    "R2_ILI":3.814 * mmHg * s / mL,
+                    "C_ILI":0.242 * mL / mmHg,
+
                     "R_VEN": 0.32 * mmHg * s / mL,
                     "C_VEN": 11.363 * mL / mmHg,
-                    "L_AR": 0.005 * mmHg * s**2 / mL,
+                    #"L_AR": 0.005 * mmHg * s**2 / mL,
                     "L_VEN": 0.0005 * mmHg * s**2 / mL,
                 },
                 "external": {
@@ -177,12 +220,28 @@ class Sadid2026(base.CirculationModel):
         return {
             "V_LA": 87.183 * mL,
             "V_LV": 118.520 * mL,
-            "p_AR_SYS": 87.675 * mmHg,
+            #"p_AR_SYS": 87.675 * mmHg,
             "p_VEN_SYS": 35.898 * mmHg,
-            "Q_AR_SYS": 71.104 * mL / s,
+            #"Q_AR_SYS": 71.104 * mL / s,
             "Q_VEN_SYS": 94.039 * mL / s,
-            "Q_AR_PUL": 94.084 * mL / s,
-            "Q_VEN_PUL": 473.279 * mL / s,
+            "P_ROOT": 87.675 * mmHg,
+            "P_AASC": 80. * mmHg,
+            "P_ADES": 70. * mmHg,
+            "P_ASUP": 60. * mmHg,
+            "P_AINF": 50. * mmHg,
+            "P_CAR": 75. * mmHg,
+            "P_SUB": 75. * mmHg,
+            "P_INT": 65. * mmHg,
+            "P_ABD": 55. * mmHg,
+            "P_REN": 55. * mmHg,
+            "P_ILI": 45. * mmHg,
+
+            "Q_AASC": 70. * mL / s,
+            "Q_ADES": 55. * mL / s,
+            "Q_ASUP": 30. * mL / s,
+            "Q_AINF": 15. * mL / s,         
+            
+
         }
 
     @staticmethod
@@ -194,16 +253,18 @@ class Sadid2026(base.CirculationModel):
         return [
             "V_LA",
             "V_LV",
-            "p_AR_SYS",
+            #"p_AR_SYS",
             "p_VEN_SYS",
-            "Q_AR_SYS",
+            #"Q_AR_SYS",
             "Q_VEN_SYS",
+
+
         ]
 
     def update_static_variables(self, t, y):
         V_LA = y[0]
         V_LV = y[1]
-        p_AR_SYS = y[2]
+        P_ROOT = y[2]
         # p_VEN_SYS = y[3]
         # Q_AR_SYS = y[4]
         # Q_VEN_SYS = y[5]
@@ -216,39 +277,138 @@ class Sadid2026(base.CirculationModel):
         var[0] = self.p_LA(V_LA, t)
         var[1] = p_LV
         var[2] = self.flux_through_valve(var[0], var[1], self.R_MV)
-        var[3] = self.flux_through_valve(var[1], p_AR_SYS, self.R_AV)
+        var[3] = self.flux_through_valve(var[1], P_ROOT, self.R_AV)
         var[4] = base.external_blood(**self.parameters["circulation"]["external"], t=t)
         return var
 
     def rhs(self, t, y):
         # V_LA = y[0]
         # V_LV = y[1]
-        p_AR_SYS = y[2]
-        p_VEN_SYS = y[3]
-        Q_AR_SYS = y[4]
-        Q_VEN_SYS = y[5]
+        #p_AR_SYS = y[2]
+        
+        P_ROOT = y[2]
+        P_AASC = y[3]
+        P_ADES = y[4]
+        P_ASUP = y[5]
+        P_AINF = y[6]
+        P_CAR = y[7]
+        P_SUB = y[8]
+        P_INT = y[9]
+        P_ABD = y[10]
+        P_REN = y[11]
+        P_ILI = y[12]
+
+        Q_AASC = y[13]
+        Q_ADES = y[14]
+        Q_ASUP = y[15]
+        Q_AINF = y[16]          
+        
+        p_VEN_SYS = y[17]
+        #Q_AR_SYS = y[4]
+        Q_VEN_SYS = y[18]
 
         var = self.update_static_variables(t, y)
 
         p_LA = var[0]
-        # p_LV = var[1]
+        #p_LV = var[1]
         Q_MV = var[2]
         Q_AV = var[3]
         I_ext = var[4]
 
+        C_ROOT = self.parameters["circulation"]["SYS"]["C_ROOT"]
+
         C_VEN_SYS = self.parameters["circulation"]["SYS"]["C_VEN"]
-        C_AR_SYS = self.parameters["circulation"]["SYS"]["C_AR"]
-        R_AR_SYS = self.parameters["circulation"]["SYS"]["R_AR"]
         R_VEN_SYS = self.parameters["circulation"]["SYS"]["R_VEN"]
-        L_AR_SYS = self.parameters["circulation"]["SYS"]["L_AR"]
         L_VEN_SYS = self.parameters["circulation"]["SYS"]["L_VEN"]
+
+        R_AASC = self.parameters["circulation"]["SYS"]["R_AASC"]
+        L_AASC = self.parameters["circulation"]["SYS"]["L_AASC"]
+        C_AASC = self.parameters["circulation"]["SYS"]["C_AASC"]
+        
+        R_ADES = self.parameters["circulation"]["SYS"]["R_ADES"]
+        L_ADES = self.parameters["circulation"]["SYS"]["L_ADES"]
+        C_ADES = self.parameters["circulation"]["SYS"]["C_ADES"]
+
+        R_ASUP = self.parameters["circulation"]["SYS"]["R_ASUP"]
+        L_ASUP = self.parameters["circulation"]["SYS"]["L_ASUP"]
+        C_ASUP = self.parameters["circulation"]["SYS"]["C_ASUP"]
+
+        R_AINF = self.parameters["circulation"]["SYS"]["R_AINF"]
+        L_AINF = self.parameters["circulation"]["SYS"]["L_AINF"]
+        C_AINF = self.parameters["circulation"]["SYS"]["C_AINF"]
+
+        R1_CAR = self.parameters["circulation"]["SYS"]["R1_CAR"]
+        R2_CAR = self.parameters["circulation"]["SYS"]["R2_CAR"]
+        C_CAR = self.parameters["circulation"]["SYS"]["C_CAR"]
+
+        R1_SUB = self.parameters["circulation"]["SYS"]["R1_SUB"]
+        R2_SUB = self.parameters["circulation"]["SYS"]["R2_SUB"]
+        C_SUB = self.parameters["circulation"]["SYS"]["C_SUB"]
+
+        R1_INT = self.parameters["circulation"]["SYS"]["R1_INT"]
+        R2_INT = self.parameters["circulation"]["SYS"]["R2_INT"]
+        C_INT = self.parameters["circulation"]["SYS"]["C_INT"]
+
+        R1_ABD = self.parameters["circulation"]["SYS"]["R1_ABD"]
+        R2_ABD = self.parameters["circulation"]["SYS"]["R2_ABD"]
+        C_ABD = self.parameters["circulation"]["SYS"]["C_ABD"]
+
+        R1_REN = self.parameters["circulation"]["SYS"]["R1_REN"]
+        R2_REN = self.parameters["circulation"]["SYS"]["R2_REN"]
+        C_REN = self.parameters["circulation"]["SYS"]["C_REN"]
+
+        R1_ILI = self.parameters["circulation"]["SYS"]["R1_ILI"]
+        R2_ILI = self.parameters["circulation"]["SYS"]["R2_ILI"]
+        C_ILI = self.parameters["circulation"]["SYS"]["C_ILI"]
+
+        Q_CAR_IN = (P_AASC-P_CAR)/R1_CAR 
+        Q_CAR_OUT = (P_CAR-p_VEN_SYS)/R2_CAR 
+
+        Q_SUB_IN = (P_AASC-P_SUB)/R1_SUB
+        Q_SUB_OUT = (P_SUB-p_VEN_SYS)/R2_SUB
+
+        Q_INT_IN = (P_ADES-P_INT)/R1_INT
+        Q_INT_OUT = (P_INT-p_VEN_SYS)/R2_INT
+
+        Q_ABD_IN = (P_ASUP-P_ABD)/R1_ABD
+        Q_ABD_OUT = (P_ABD-p_VEN_SYS)/R2_ABD
+
+        Q_REN_IN = (P_ASUP-P_REN)/R1_REN
+        Q_REN_OUT = (P_REN-p_VEN_SYS)/R2_REN
+
+        Q_ILI_IN = (P_AINF-P_ILI)/R1_ILI
+        Q_ILI_OUT = (P_ILI-p_VEN_SYS)/R2_ILI
+
+        Q_AR_OUT = Q_CAR_OUT + Q_SUB_OUT + Q_INT_OUT + Q_ABD_OUT + Q_REN_OUT + Q_ILI_OUT
 
         self.dy[0] = Q_VEN_SYS - Q_MV
         self.dy[1] = Q_MV - Q_AV
-        self.dy[2] = (Q_AV - Q_AR_SYS) / C_AR_SYS
-        self.dy[3] = (Q_AR_SYS - Q_VEN_SYS + I_ext) / C_VEN_SYS
-        self.dy[4] = -((R_AR_SYS * Q_AR_SYS + p_VEN_SYS - p_AR_SYS) / L_AR_SYS)
-        self.dy[5] = -((R_VEN_SYS * Q_VEN_SYS + p_LA - p_VEN_SYS) / L_VEN_SYS)
+
+        self.dy[2] = (Q_AV - Q_AASC)/C_ROOT
+        self.dy[3] = (Q_AASC-Q_ADES-Q_CAR_IN-Q_SUB_IN)/C_AASC
+        self.dy[4] = (Q_ADES-Q_ASUP-Q_INT_IN)/C_ADES
+        self.dy[5] = (Q_ASUP-Q_AINF-Q_ABD_IN-Q_REN_IN)/C_ASUP
+        self.dy[6] = (Q_AINF-Q_ILI_IN)/C_AINF
+        
+        self.dy[7] = (Q_CAR_IN-Q_CAR_OUT)/C_CAR
+        self.dy[8] = (Q_SUB_IN-Q_SUB_OUT)/C_SUB
+        self.dy[9] = (Q_INT_IN-Q_INT_OUT)/C_INT
+        self.dy[10] = (Q_ABD_IN-Q_ABD_OUT)/C_ABD
+        self.dy[11] = (Q_REN_IN-Q_REN_OUT)/C_REN
+        self.dy[12] = (Q_ILI_IN-Q_ILI_OUT)/C_ILI
+
+        self.dy[13] = (P_ROOT-P_AASC-R_AASC*Q_AASC)/L_AASC
+        self.dy[14] = (P_AASC-P_ADES-R_ADES*Q_ADES)/L_ADES
+        self.dy[15] = (P_ADES-P_ASUP-R_ASUP*Q_ASUP)/L_ASUP
+        self.dy[16] = (P_ASUP-P_AINF-R_AINF*Q_AINF)/L_AINF
+
+        self.dy[17] = (Q_AR_OUT-Q_VEN_SYS)/C_VEN_SYS
+        self.dy[18] = -((R_VEN_SYS * Q_VEN_SYS + p_LA - p_VEN_SYS) / L_VEN_SYS)
+
+        #self.dy[2] = (Q_AV - Q_AR_SYS) / C_AR_SYS
+        #self.dy[3] = (Q_AR_SYS - Q_VEN_SYS + I_ext) / C_VEN_SYS
+        #self.dy[4] = -((R_AR_SYS * Q_AR_SYS + p_VEN_SYS - p_AR_SYS) / L_AR_SYS)
+        #self.dy[5] = -((R_VEN_SYS * Q_VEN_SYS + p_LA - p_VEN_SYS) / L_VEN_SYS)
 
         return self.dy
 
