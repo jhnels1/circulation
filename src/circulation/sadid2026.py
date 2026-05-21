@@ -272,7 +272,7 @@ class Sadid2026(base.CirculationModel):
         var = self._get_var(t)
 
         p_LV = self.p_LV(V_LV, t)
-        p_RV = self.p_RV(V_RV, t)
+        #p_RV = self.p_RV(V_RV, t)
 
         var[0] = self.p_LA(V_LA, t)
         var[1] = p_LV
