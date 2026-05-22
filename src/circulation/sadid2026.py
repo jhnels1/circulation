@@ -387,7 +387,7 @@ class Sadid2026(base.CirculationModel):
         self.dy[1] = Q_MV - Q_AV
 
         #self.dy[2] = (Q_AV - Q_AASC)/C_ROOT
-        self.dy[2] = (Q_AASC-Q_ADES-Q_CAR_IN-Q_SUB_IN)/C_AASC
+        self.dy[2] = (Q_MV-Q_ADES-Q_CAR_IN-Q_SUB_IN)/C_AASC
         self.dy[3] = (Q_ADES-Q_ASUP-Q_INT_IN)/C_ADES
         self.dy[4] = (Q_ASUP-Q_AINF-Q_ABD_IN-Q_REN_IN)/C_ASUP
         self.dy[5] = (Q_AINF-Q_ILI_IN)/C_AINF
