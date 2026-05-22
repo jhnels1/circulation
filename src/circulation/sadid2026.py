@@ -157,7 +157,7 @@ class Sadid2026(base.CirculationModel):
                     #"R_AR": 0.733 * mmHg * s / mL,
                     #"C_AR": 1.372 * mL / mmHg,
 
-                    "C_ROOT":0.01 * mL / mmHg,
+                    "C_ROOT":0.1 * mL / mmHg,
 
                     "R_AASC":1.002e-4 * mmHg * s / mL,
                     "L_AASC":6.871e-4 * mmHg * s**2 / mL,
@@ -278,6 +278,7 @@ class Sadid2026(base.CirculationModel):
         var[1] = p_LV
         var[2] = self.flux_through_valve(var[0], var[1], self.R_MV)
         var[3] = self.flux_through_valve(var[1], P_ROOT, self.R_AV)
+
         var[4] = base.external_blood(**self.parameters["circulation"]["external"], t=t)
         return var
 
