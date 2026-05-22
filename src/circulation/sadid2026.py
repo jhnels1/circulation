@@ -224,7 +224,7 @@ class Sadid2026(base.CirculationModel):
             "p_VEN_SYS": 35.898 * mmHg,
             #"Q_AR_SYS": 71.104 * mL / s,
             "Q_VEN_SYS": 94.039 * mL / s,
-            "P_ROOT": 87.675 * mmHg,
+            #"P_ROOT": 87.675 * mmHg,
             "P_AASC": 80. * mmHg,
             "P_ADES": 70. * mmHg,
             "P_ASUP": 60. * mmHg,
@@ -236,7 +236,7 @@ class Sadid2026(base.CirculationModel):
             "P_REN": 55. * mmHg,
             "P_ILI": 45. * mmHg,
 
-            "Q_AASC": 70. * mL / s,
+            #"Q_AASC": 70. * mL / s,
             "Q_ADES": 55. * mL / s,
             "Q_ASUP": 30. * mL / s,
             "Q_AINF": 15. * mL / s,         
@@ -264,7 +264,8 @@ class Sadid2026(base.CirculationModel):
     def update_static_variables(self, t, y):
         V_LA = y[0]
         V_LV = y[1]
-        P_ROOT = y[2]
+        #P_ROOT = y[2]
+        P_AASC = y[2]
         # p_VEN_SYS = y[3]
         # Q_AR_SYS = y[4]
         # Q_VEN_SYS = y[5]
@@ -277,7 +278,7 @@ class Sadid2026(base.CirculationModel):
         var[0] = self.p_LA(V_LA, t)
         var[1] = p_LV
         var[2] = self.flux_through_valve(var[0], var[1], self.R_MV)
-        var[3] = self.flux_through_valve(var[1], P_ROOT, self.R_AV)
+        var[3] = self.flux_through_valve(var[1], P_AASC, self.R_AV)
 
         var[4] = base.external_blood(**self.parameters["circulation"]["external"], t=t)
         return var
@@ -287,26 +288,26 @@ class Sadid2026(base.CirculationModel):
         # V_LV = y[1]
         #p_AR_SYS = y[2]
         
-        P_ROOT = y[2]
-        P_AASC = y[3]
-        P_ADES = y[4]
-        P_ASUP = y[5]
-        P_AINF = y[6]
-        P_CAR = y[7]
-        P_SUB = y[8]
-        P_INT = y[9]
-        P_ABD = y[10]
-        P_REN = y[11]
-        P_ILI = y[12]
+        #P_ROOT = y[2]
+        P_AASC = y[2]
+        P_ADES = y[3]
+        P_ASUP = y[4]
+        P_AINF = y[5]
+        P_CAR = y[6]
+        P_SUB = y[7]
+        P_INT = y[8]
+        P_ABD = y[9]
+        P_REN = y[10]
+        P_ILI = y[11]
 
-        Q_AASC = y[13]
-        Q_ADES = y[14]
-        Q_ASUP = y[15]
-        Q_AINF = y[16]          
+        #Q_AASC = y[13]
+        Q_ADES = y[12]
+        Q_ASUP = y[13]
+        Q_AINF = y[14]          
         
-        p_VEN_SYS = y[17]
+        p_VEN_SYS = y[15]
         #Q_AR_SYS = y[4]
-        Q_VEN_SYS = y[18]
+        Q_VEN_SYS = y[16]
 
         var = self.update_static_variables(t, y)
 
@@ -385,26 +386,26 @@ class Sadid2026(base.CirculationModel):
         self.dy[0] = Q_VEN_SYS - Q_MV
         self.dy[1] = Q_MV - Q_AV
 
-        self.dy[2] = (Q_AV - Q_AASC)/C_ROOT
-        self.dy[3] = (Q_AASC-Q_ADES-Q_CAR_IN-Q_SUB_IN)/C_AASC
-        self.dy[4] = (Q_ADES-Q_ASUP-Q_INT_IN)/C_ADES
-        self.dy[5] = (Q_ASUP-Q_AINF-Q_ABD_IN-Q_REN_IN)/C_ASUP
-        self.dy[6] = (Q_AINF-Q_ILI_IN)/C_AINF
+        #self.dy[2] = (Q_AV - Q_AASC)/C_ROOT
+        self.dy[2] = (Q_AASC-Q_ADES-Q_CAR_IN-Q_SUB_IN)/C_AASC
+        self.dy[3] = (Q_ADES-Q_ASUP-Q_INT_IN)/C_ADES
+        self.dy[4] = (Q_ASUP-Q_AINF-Q_ABD_IN-Q_REN_IN)/C_ASUP
+        self.dy[5] = (Q_AINF-Q_ILI_IN)/C_AINF
         
-        self.dy[7] = (Q_CAR_IN-Q_CAR_OUT)/C_CAR
-        self.dy[8] = (Q_SUB_IN-Q_SUB_OUT)/C_SUB
-        self.dy[9] = (Q_INT_IN-Q_INT_OUT)/C_INT
-        self.dy[10] = (Q_ABD_IN-Q_ABD_OUT)/C_ABD
-        self.dy[11] = (Q_REN_IN-Q_REN_OUT)/C_REN
-        self.dy[12] = (Q_ILI_IN-Q_ILI_OUT)/C_ILI
+        self.dy[6] = (Q_CAR_IN-Q_CAR_OUT)/C_CAR
+        self.dy[7] = (Q_SUB_IN-Q_SUB_OUT)/C_SUB
+        self.dy[8] = (Q_INT_IN-Q_INT_OUT)/C_INT
+        self.dy[9] = (Q_ABD_IN-Q_ABD_OUT)/C_ABD
+        self.dy[10] = (Q_REN_IN-Q_REN_OUT)/C_REN
+        self.dy[11] = (Q_ILI_IN-Q_ILI_OUT)/C_ILI
 
-        self.dy[13] = (P_ROOT-P_AASC-R_AASC*Q_AASC)/L_AASC
-        self.dy[14] = (P_AASC-P_ADES-R_ADES*Q_ADES)/L_ADES
-        self.dy[15] = (P_ADES-P_ASUP-R_ASUP*Q_ASUP)/L_ASUP
-        self.dy[16] = (P_ASUP-P_AINF-R_AINF*Q_AINF)/L_AINF
+        #self.dy[13] = (P_ROOT-P_AASC-R_AASC*Q_AASC)/L_AASC
+        self.dy[12] = (P_AASC-P_ADES-R_ADES*Q_ADES)/L_ADES
+        self.dy[13] = (P_ADES-P_ASUP-R_ASUP*Q_ASUP)/L_ASUP
+        self.dy[14] = (P_ASUP-P_AINF-R_AINF*Q_AINF)/L_AINF
 
-        self.dy[17] = (Q_AR_OUT-Q_VEN_SYS)/C_VEN_SYS
-        self.dy[18] = -((R_VEN_SYS * Q_VEN_SYS + p_LA - p_VEN_SYS) / L_VEN_SYS)
+        self.dy[15] = (Q_AR_OUT-Q_VEN_SYS)/C_VEN_SYS
+        self.dy[16] = -((R_VEN_SYS * Q_VEN_SYS + p_LA - p_VEN_SYS) / L_VEN_SYS)
 
         #self.dy[2] = (Q_AV - Q_AR_SYS) / C_AR_SYS
         #self.dy[3] = (Q_AR_SYS - Q_VEN_SYS + I_ext) / C_VEN_SYS
